@@ -3,6 +3,7 @@ import type { FC } from "react";
 import React, { useEffect, useState } from "react";
 
 import { useFileSystemServer } from "../../mcp/servers/fsServer.js";
+import { getMe } from "../../utils/apiKeyUser.js";
 import { getDustClient } from "../../utils/dustClient.js";
 import { normalizeError } from "../../utils/errors.js";
 import {
@@ -84,7 +85,7 @@ const NonInteractiveChat: FC<NonInteractiveChatProps> = ({
         }
 
         // Get current user info
-        const meRes = await dustClient.me();
+        const meRes = await getMe(dustClient);
         if (meRes.isErr()) {
           setError(`Authentication error: ${meRes.error.message}`);
           return;

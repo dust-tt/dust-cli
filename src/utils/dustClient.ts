@@ -8,6 +8,11 @@ import { CLI_VERSION } from "./version.js";
 
 let dustApiInstance: DustAPI | null = null;
 
+const CLI_HEADERS = {
+  "X-Dust-CLI-Version": CLI_VERSION,
+  "User-Agent": "Dust CLI",
+};
+
 export const getApiDomain = (region: string | null): Result<string, Error> => {
   const url = (() => {
     switch (region) {
@@ -25,6 +30,42 @@ export const getApiDomain = (region: string | null): Result<string, Error> => {
   }
 
   return new Ok(url);
+};
+
+const API_KEY_REGIONS = ["us-central1", "europe-west1"] as const;
+
+/**
+ * Finds the region of an API key: the one whose API accepts it for the workspace.
+ */
+export const findApiKeyRegion = async (
+  apiKey: string,
+  workspaceId: string
+): Promise<Result<string, Error>> => {
+  const failures: string[] = [];
+
+  for (const region of API_KEY_REGIONS) {
+    const apiDomainRes = getApiDomain(region);
+    if (apiDomainRes.isErr()) {
+      return apiDomainRes;
+    }
+
+    const api = new DustAPI(
+      { url: apiDomainRes.value },
+      { apiKey, workspaceId, extraHeaders: CLI_HEADERS },
+      console
+    );
+    const agentsRes = await api.getAgentConfigurations({});
+    if (agentsRes.isOk()) {
+      return new Ok(region);
+    }
+    failures.push(`${region}: ${agentsRes.error.message}`);
+  }
+
+  return new Err(
+    new Error(
+      `The API key was not accepted for this workspace. ${failures.join(" ")}`
+    )
+  );
 };
 
 /**
@@ -65,10 +106,7 @@ export const getDustClient = async (): Promise<
         return token.value || "";
       },
       workspaceId: (await TokenStorage.getWorkspaceId()) ?? "me",
-      extraHeaders: {
-        "X-Dust-CLI-Version": CLI_VERSION,
-        "User-Agent": "Dust CLI",
-      },
+      extraHeaders: CLI_HEADERS,
     },
     console
   );

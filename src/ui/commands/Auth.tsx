@@ -7,7 +7,11 @@ import open from "open";
 import type { FC } from "react";
 import React, { useCallback, useEffect, useState } from "react";
 
-import { getDustClient, resetDustClient } from "../../utils/dustClient.js";
+import {
+  findApiKeyRegion,
+  getDustClient,
+  resetDustClient,
+} from "../../utils/dustClient.js";
 import { normalizeError } from "../../utils/errors.js";
 import TokenStorage from "../../utils/tokenStorage.js";
 import WorkspaceSelector from "../components/WorkspaceSelector.js";
@@ -78,7 +82,7 @@ const Auth: FC<AuthProps> = ({ force = false, apiKey, wId }) => {
           Set both DUST_API_KEY and DUST_WORKSPACE_ID environment variables,
         </Text>
         <Text>
-          or use both --api-key and --wId flags, or neither for interactive
+          or use both --key and --workspaceId flags, or neither for interactive
           authentication.
         </Text>
       </Box>
@@ -294,14 +298,21 @@ const Auth: FC<AuthProps> = ({ force = false, apiKey, wId }) => {
     setIsLoading(true);
 
     try {
+      // An API key carries no region: ask each region's API which one accepts it.
+      const regionRes = await findApiKeyRegion(effectiveApiKey, effectiveWId);
+      if (regionRes.isErr()) {
+        setError(regionRes.error.message);
+        setIsLoading(false);
+        return;
+      }
+
       // Store the API key as the access token and refresh token
       await TokenStorage.saveTokens(effectiveApiKey, effectiveApiKey);
 
       // Store the workspace ID
       await TokenStorage.saveWorkspaceId(effectiveWId);
 
-      // Store a default region for API key auth
-      await TokenStorage.saveRegion("us-central1");
+      await TokenStorage.saveRegion(regionRes.value);
 
       // Reset the dust client to use the new tokens
       resetDustClient();
@@ -376,6 +387,18 @@ const Auth: FC<AuthProps> = ({ force = false, apiKey, wId }) => {
     return (
       <Box flexDirection="column">
         <WorkspaceSelector onComplete={handleWorkspaceSelectionComplete} />
+      </Box>
+    );
+  }
+
+  if (authComplete && effectiveApiKey) {
+    return (
+      <Box flexDirection="column">
+        <Text color="green">✓ Authentication complete!</Text>
+        <Box marginTop={1}>
+          <Text>Signed in with an API key to workspace: </Text>
+          <Text bold>{effectiveWId}</Text>
+        </Box>
       </Box>
     );
   }

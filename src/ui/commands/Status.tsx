@@ -4,6 +4,7 @@ import Spinner from "ink-spinner";
 import type { FC } from "react";
 import React, { useEffect, useState } from "react";
 
+import { isApiKey } from "../../utils/apiKeyUser.js";
 import AuthService from "../../utils/authService.js";
 import { getDustClient } from "../../utils/dustClient.js";
 
@@ -14,6 +15,9 @@ const Status: FC = () => {
   );
   const [selectedWorkspace, setSelectedWorkspace] =
     useState<WorkspaceType | null>(null);
+  const [apiKeyWorkspaceId, setApiKeyWorkspaceId] = useState<string | null>(
+    null
+  );
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,6 +33,20 @@ const Status: FC = () => {
       const dustClient = dustClientRes.value;
       if (!dustClient) {
         setError("Not authenticated.");
+        return;
+      }
+
+      // An API key has no user: check it with a workspace call instead of `me()`.
+      const apiKey = await dustClient.getApiKey();
+      if (isApiKey(apiKey)) {
+        const agentsRes = await dustClient.getAgentConfigurations({});
+        if (agentsRes.isErr()) {
+          setError(`API error: ${agentsRes.error.message}`);
+          setIsLoading(false);
+          return;
+        }
+        setApiKeyWorkspaceId(dustClient.workspaceId());
+        setIsLoading(false);
         return;
       }
 
@@ -76,6 +94,21 @@ const Status: FC = () => {
           <Text>Try running </Text>
           <Text color="green">dust login --force</Text>
           <Text> to force a new authentication.</Text>
+        </Box>
+      </Box>
+    );
+  }
+
+  if (apiKeyWorkspaceId) {
+    return (
+      <Box flexDirection="column">
+        <Text color="green">✓ Authenticated with an API key</Text>
+
+        <Box marginTop={1}>
+          <Text>Workspace: </Text>
+          <Text bold color="cyan">
+            {apiKeyWorkspaceId}
+          </Text>
         </Box>
       </Box>
     );
