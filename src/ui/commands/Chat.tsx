@@ -14,6 +14,7 @@ import type { FC } from "react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import { useFileSystemServer } from "../../mcp/servers/fsServer.js";
+import { isApiKey } from "../../utils/apiKeyUser.js";
 import AuthService from "../../utils/authService.js";
 import { getDustClient } from "../../utils/dustClient.js";
 import { normalizeError } from "../../utils/errors.js";
@@ -175,6 +176,7 @@ const CliChat: FC<CliChatProps> = ({
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [isUploadingFiles, setIsUploadingFiles] = useState(false);
   const [fileSystemInitialized, setFileSystemInitialized] = useState(false);
+  const [fileToolsOff, setFileToolsOff] = useState(false);
   const [fileSystemServerId, setFileSystemServerId] = useState<string | null>(
     null
   );
@@ -890,6 +892,13 @@ const CliChat: FC<CliChatProps> = ({
       const dustClient = dustClientRes.value;
       if (!dustClient) {
         setError("Authentication required. Run `dust login` first.");
+        return;
+      }
+
+      // The API refuses to register file system tools with an API key.
+      const apiKey = await dustClient.getApiKey();
+      if (isApiKey(apiKey)) {
+        setFileToolsOff(true);
         return;
       }
 
@@ -2031,6 +2040,12 @@ const CliChat: FC<CliChatProps> = ({
             </Box>
           </Box>
         </Box>
+      )}
+
+      {fileToolsOff && (
+        <Text dimColor>
+          File system tools are off: you are signed in with an API key.
+        </Text>
       )}
 
       <Conversation
