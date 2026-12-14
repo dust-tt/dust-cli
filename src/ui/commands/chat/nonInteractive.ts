@@ -5,6 +5,7 @@ import type {
   MeResponseType,
 } from "@dust-tt/client";
 
+import { getMessageOrigin } from "../../../utils/apiKeyUser.js";
 import { getDustClient } from "../../../utils/dustClient.js";
 import { normalizeError } from "../../../utils/errors.js";
 
@@ -140,6 +141,7 @@ export async function sendNonInteractiveMessage(
   }
 
   try {
+    const origin = await getMessageOrigin(dustClient, "cli_programmatic");
     // Resolve spaceId if projectName or projectId is provided
     let spaceId: string | undefined;
     try {
@@ -168,7 +170,7 @@ export async function sendNonInteractiveMessage(
             username: me.username,
             fullName: me.fullName,
             email: me.email,
-            origin: "cli_programmatic",
+            origin,
             clientSideMCPServerIds: fileSystemServerId
               ? [fileSystemServerId]
               : null,
@@ -213,7 +215,7 @@ export async function sendNonInteractiveMessage(
             username: me.username,
             fullName: me.fullName,
             email: me.email,
-            origin: "cli_programmatic",
+            origin,
             clientSideMCPServerIds: fileSystemServerId
               ? [fileSystemServerId]
               : null,

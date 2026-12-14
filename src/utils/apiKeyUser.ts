@@ -30,3 +30,12 @@ export async function getMe(dustClient: DustAPI) {
   }
   return dustClient.me();
 }
+
+// The API only accepts the CLI origins from a signed-in user, not from an API key.
+export async function getMessageOrigin(
+  dustClient: DustAPI,
+  cliOrigin: "cli" | "cli_programmatic"
+) {
+  const apiKey = await dustClient.getApiKey();
+  return isApiKey(apiKey) ? "api" : cliOrigin;
+}

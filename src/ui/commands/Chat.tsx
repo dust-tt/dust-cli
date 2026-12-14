@@ -14,7 +14,7 @@ import type { FC } from "react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 import { useFileSystemServer } from "../../mcp/servers/fsServer.js";
-import { isApiKey } from "../../utils/apiKeyUser.js";
+import { getMessageOrigin, isApiKey } from "../../utils/apiKeyUser.js";
 import AuthService from "../../utils/authService.js";
 import { getDustClient } from "../../utils/dustClient.js";
 import { normalizeError } from "../../utils/errors.js";
@@ -1052,6 +1052,7 @@ const CliChat: FC<CliChatProps> = ({
       let conversation: CreateConversationResponseType["conversation"];
 
       try {
+        const origin = await getMessageOrigin(dustClient, "cli");
         let createdContentFragments = [];
         // If there are files to attach, create content fragments for each
         if (attachedFiles.length > 0 && currentConversationId) {
@@ -1099,7 +1100,7 @@ const CliChat: FC<CliChatProps> = ({
                 username: me.username,
                 fullName: me.fullName,
                 email: me.email,
-                origin: "cli",
+                origin,
                 clientSideMCPServerIds: fileSystemServerId
                   ? [fileSystemServerId]
                   : null,
@@ -1141,7 +1142,7 @@ const CliChat: FC<CliChatProps> = ({
                 username: me.username,
                 fullName: me.fullName,
                 email: me.email,
-                origin: "cli",
+                origin,
               },
             },
           });
