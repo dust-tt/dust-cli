@@ -19,6 +19,7 @@
     "build": "NODE_ENV=development tsup",
     "dev": "NODE_ENV=development tsup --watch",
     "start": "node dist/index.js",
+    "test": "tsup src/mcp/tools/editFile.ts --format esm --no-dts --no-sourcemap --out-dir .test-build --silent && node --test test/",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",
     "lint:fix": "oxlint --fix src",

@@ -115,7 +115,7 @@ export class EditFileTool implements McpTool {
         );
       }
 
-      const updatedContent = originalContent.replace(regex, new_string);
+      const updatedContent = originalContent.replace(regex, () => new_string);
 
       // Request approval if callback is set
       if (this.diffApprovalCallback) {
