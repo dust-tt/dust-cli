@@ -57,44 +57,45 @@ The Dust CLI supports headless authentication for automated workflows and CI/CD 
 
 **Method 1: Environment Variables (Recommended)**
 
-Set the following environment variables:
+Set the following environment variables, then sign in:
 
 ```bash
 export DUST_API_KEY="sk_your_api_key_here"
 export DUST_WORKSPACE_ID="ws_abc123"
-```
 
-Then run any command normally:
-
-```bash
-dust [command]
+dust login
 ```
 
 **Method 2: Command-line Arguments**
 
-Pass both required parameters with any command:
+Pass both values to `dust login`:
 
 ```bash
-dust [command] --workspaceId <workspace-id> --key <your-api-key>
+dust login --key <your-api-key> --workspaceId <workspace-id>
 ```
+
+Only `dust login` reads the API key and workspace ID. Other commands use the credentials it saved, so you don't pass them again.
 
 #### Parameters
 
-- `DUST_API_KEY` (env) or `--api-key` (flag): Your API key for authentication
-- `DUST_WORKSPACE_ID` (env) or `--wId` (flag): Your workspace ID
+- `DUST_API_KEY` (env) or `--key` (flag): Your API key for authentication
+- `DUST_WORKSPACE_ID` (env) or `--workspaceId` (flag): Your workspace ID
 
 **Note:** Command-line flags take precedence over environment variables. If both are set, the command line flags will be used.
+
+After an API key sign-in, the CLI finds your workspace region for you, and chat runs without the file system tools.
 
 #### Examples
 
 **Using Environment Variables:**
 
 ```bash
-# Set environment variables once
+# Set environment variables once, then sign in
 export DUST_API_KEY="sk_your_api_key_here"
 export DUST_WORKSPACE_ID="ws_abc123"
+dust login
 
-# Chat with headless auth
+# Chat
 dust chat
 
 # Install the dust skill
@@ -107,14 +108,13 @@ dust chat --sId 1234567890
 **Using Command-line Arguments:**
 
 ```bash
-# Chat with headless auth
-dust chat --wId ws_abc123 --api-key sk_your_api_key_here
+# Sign in with headless auth
+dust login --key sk_your_api_key_here --workspaceId ws_abc123
 
-# Install the dust skill with headless auth
-dust skill:init --wId ws_abc123 --api-key sk_your_api_key_here
-
-# Use with specific agent
-dust chat --sId 1234567890 --wId ws_abc123 --api-key sk_your_api_key_here
+# Then run commands as usual
+dust chat
+dust skill:init
+dust chat --sId 1234567890
 ```
 
 #### When to Use Headless Auth
