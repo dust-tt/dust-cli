@@ -1304,7 +1304,10 @@ const CliChat: FC<CliChatProps> = ({
             pushFullLinesToConversationItems(false);
             contentRef.current = "";
             break;
-          } else if (event.type === "agent_message_success") {
+          } else if (
+            event.type === "agent_message_success" ||
+            event.type === "agent_message_gracefully_stopped"
+          ) {
             if (updateIntervalRef.current) {
               clearInterval(updateIntervalRef.current);
             }
