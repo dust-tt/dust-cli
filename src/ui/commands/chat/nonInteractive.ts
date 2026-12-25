@@ -321,9 +321,13 @@ export async function sendNonInteractiveMessage(
           output.events = eventDetails;
         }
 
+        console.log(JSON.stringify(output));
         // Exit with special code to indicate cancellation
         process.exit(2);
-      } else if (event.type === "agent_message_success") {
+      } else if (
+        event.type === "agent_message_success" ||
+        event.type === "agent_message_gracefully_stopped"
+      ) {
         // Success - output the result
         const output: NonInteractiveOutput = {
           agentId: selectedAgent.sId,

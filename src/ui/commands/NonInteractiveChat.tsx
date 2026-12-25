@@ -182,6 +182,14 @@ const NonInteractiveChat: FC<NonInteractiveChatProps> = ({
     withTools,
   ]);
 
+  // Scripts rely on the exit code. Exit explicitly: with --with-tools, the file system server would
+  // otherwise keep the process alive.
+  useEffect(() => {
+    if (error) {
+      process.exit(1);
+    }
+  }, [error]);
+
   if (error) {
     return (
       <Box flexDirection="column">
