@@ -253,7 +253,13 @@ export async function processFile(
       const formattedLines = selectedLines.map((line) => {
         if (line.length > MAX_LINE_LENGTH_TEXT_FILE) {
           linesCut = true;
-          return line.substring(0, MAX_LINE_LENGTH_TEXT_FILE) + "... [cut]";
+          // Keep the preview within the limit without splitting a surrogate pair.
+          const last = line.charCodeAt(MAX_LINE_LENGTH_TEXT_FILE - 1);
+          const end =
+            last >= 0xd800 && last <= 0xdbff
+              ? MAX_LINE_LENGTH_TEXT_FILE - 1
+              : MAX_LINE_LENGTH_TEXT_FILE;
+          return line.slice(0, end) + "... [cut]";
         }
         return line;
       });
